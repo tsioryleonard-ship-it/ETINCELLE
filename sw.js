@@ -5,7 +5,7 @@ const FICHIERS = [
   './', 'index.html', 'legal.html', 'merci.html', 'style.css', 'jeu.css', 'app.js', 'jeu.js', 'enquete.js', 'noel.js', 'enquete.json', 'manifest.webmanifest',
   'acces-lib.js', 'qrcode.js', 'config.json', 'vitrine.json', 'acces.json', 'contenu.enc.json', 'formes.json', 'centre.png',
   'logo-brille.png', 'logo-etincelle.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.png', 'apple-touch-icon.png',
-  'p-emotions.png', 'const-vert.png', 'const-rose.png', 'const-violet.png', 'const-jaune.png', 'const-bleu.png', 'const-mauve.png', 'const-orange.png', 'const-centre.png', 'p-apprentissages.png', 'p-liens.png', 'p-droits.png',
+  'p-emotions.png', 'age-lucioles.svg', 'age-lanternes.svg', 'age-eclaireurs.svg', 'age-phares.svg', 'const-vert.png', 'const-rose.png', 'const-violet.png', 'const-jaune.png', 'const-bleu.png', 'const-mauve.png', 'const-orange.png', 'const-centre.png', 'p-apprentissages.png', 'p-liens.png', 'p-droits.png',
   'p-equilibre.png', 'p-briller.png', 'p-organisation.png',
   'gruppo-latin-400-normal.woff2',
   'quicksand-latin-300-normal.woff2', 'quicksand-latin-400-normal.woff2',
