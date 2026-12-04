@@ -96,6 +96,11 @@
   const titreEnfant = id => { const v = (D.vitrine || []).find(x => x.id === id); return v ? (v.miroir || v.titre) : id; };
   /* Âge des enfants : t = moins de 3 ans (découverte), p = 3 à 5 ans, e = 6 à 12 ans (contenu de base), a = 13 à 18 ans. Choisi par la famille, gardé sur l'appareil. */
   const AGES = [['t', 'Les Lucioles · moins de 3 ans'], ['p', 'Les Lanternes · 3 à 5 ans'], ['e', 'Les Éclaireurs · 6 à 12 ans'], ['a', 'Les Phares · 13 à 18 ans']];
+  const ICO_AGE = { t: 'lucioles', p: 'lanternes', e: 'eclaireurs', a: 'phares' };   // petites icônes des tranches d'âge (fichiers age-*.svg)
+  const BANDC = { t: '#f8f4b8', p: '#fdd5a5', e: '#a8dbeb', a: '#b8aed7' };
+  const pickerAge = sel => `<span class="age-pick" role="group" aria-label="Tranche d'âge">${AGES.map(([k, t]) => `<button type="button" class="ap" data-k="${k}" style="--c:${BANDC[k]}" aria-pressed="${sel === k}" aria-label="${t}" title="${t}"><img src="age-${ICO_AGE[k]}.svg" alt="" width="34" height="34"></button>`).join('')}</span>`;
+  const libAge = k => (AGES.find(x => x[0] === k) || ['', ''])[1];
+  const icoAge = (k, n = 26) => ICO_AGE[k] ? `<img src="age-${ICO_AGE[k]}.svg" alt="" width="${n}" height="${n}" style="vertical-align:middle;margin-right:6px">` : '';
   const ageValide = a => a === 't' || a === 'p' || a === 'e' || a === 'a';
   const agesDistincts = () => { try { const f = charger().famille || {}; return [...new Set((f.enfants || []).map((_, i) => f.ages && f.ages[i]).filter(ageValide))]; } catch { return []; } };
   /* Âge pour les textes principaux : l'âge des enfants s'il est unique ; si les âges sont mélangés, le contenu de base (6-12 ans), complété par « À chacun sa façon » et le message « famille » de la carte. */
@@ -344,7 +349,7 @@
   function carteFamille() {
     const f = famille(), vide = !f.parents.trim() && !f.enfants.length;
     const optAge = sel => AGES.map(([k, t]) => `<option value="${k}"${sel === k ? ' selected' : ''}>${t}</option>`).join('');
-    const puces = f.enfants.map((e, i) => `<li><span>${esc(e)}</span><select class="age-enf" data-i="${i}" aria-label="Âge de ${esc(e)}">${optAge(ageValide(f.ages && f.ages[i]) ? f.ages[i] : ageFamille())}</select><button type="button" class="x" data-i="${i}" aria-label="Retirer ${esc(e)}">✕</button></li>`).join('');
+    const puces = f.enfants.map((e, i) => { const cur = ageValide(f.ages && f.ages[i]) ? f.ages[i] : ageFamille(); return `<li><span class="nom-enf">${esc(e)}</span>${pickerAge(cur)}<select class="age-enf sr" tabindex="-1" aria-hidden="true" data-i="${i}" aria-label="Âge de ${esc(e)}">${optAge(cur)}</select><button type="button" class="x" data-i="${i}" aria-label="Retirer ${esc(e)}">✕</button><span class="ap-lib">${libAge(cur)}</span></li>`; }).join('');
     return `<details class="carte famille" id="carte-famille"${vide || familleOuverte ? ' open' : ''}>
       <summary>👨‍👩‍👧‍👦 ${esc(nomDeFamille() || 'Notre famille')}</summary>
       <p class="petit">L'aventure se vit ensemble. Indiquez le nom de famille et les prénoms de tous les enfants : ils seront sur vos cartes souvenirs, pour que personne ne soit oublié. Ces informations restent sur cet appareil.</p>
@@ -353,7 +358,7 @@
       <label for="fam-enfant" class="aide">Les enfants de la famille (moins de 18 ans) : jusqu'à ${MAX_ENFANTS}</label>
       <ul class="puces-enfants" aria-label="Enfants de la famille">${puces}</ul>
       <p class="petit" id="fam-age-aide">Indiquez l'âge de chaque enfant : chacun trouve sa place dans les missions (« À chacun sa façon »), et les textes s'adaptent à vos âges.</p>
-      <div class="fam-ajout"><input type="text" id="fam-enfant" maxlength="24" placeholder="Prénom d'un enfant" autocomplete="off"><select id="fam-enfant-age" aria-label="Âge de l'enfant">${optAge('e')}</select><button type="button" class="btn plein" id="fam-ajouter">Ajouter</button></div>
+      <div class="fam-ajout"><input type="text" id="fam-enfant" maxlength="24" placeholder="Prénom d'un enfant" autocomplete="off">${pickerAge('e')}<select id="fam-enfant-age" class="sr" tabindex="-1" aria-hidden="true" aria-label="Âge de l'enfant">${optAge('e')}</select><button type="button" class="btn plein" id="fam-ajouter">Ajouter</button></div>
       <p class="ok" id="fam-ok" role="status"></p>
     </details>`;
   }
@@ -378,6 +383,11 @@
     zone.querySelectorAll('.age-enf').forEach(sel => sel.addEventListener('change', e => {
       alignerAges(); famille().ages[Number(sel.dataset.i)] = ageValide(e.target.value) ? e.target.value : 'e'; sauver();
       composer(D.petales.filter(p => p.ouvert).map(p => p.id)); familleOuverte = true; rendre();
+    }));
+    zone.querySelectorAll('.age-pick .ap').forEach(b => b.addEventListener('click', () => {
+      const sel = b.closest('li, .fam-ajout').querySelector('select'); if (!sel) return;
+      b.parentNode.querySelectorAll('.ap').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      sel.value = b.dataset.k; sel.dispatchEvent(new Event('change', { bubbles: true }));
     }));
     zone.querySelector('#fam-ajouter').addEventListener('click', ajouter);
     zone.querySelector('#fam-enfant').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } });
@@ -735,7 +745,7 @@
   const carteMsg = id => { const m = CARTE_MSG[id] || {}; const a = agesDistincts().length > 1 ? 'f' : ageFamille(); return { phrase: m.phrase || '', texte: m[a] || m.e || '' }; };
 
   /* « À chacun sa façon » : une ligne par tranche d'âge pour la mission de la semaine (champ facultatif `facons` des parcours) */
-  const faconsHtml = f => { if (!f) return ''; const pres = agesDistincts(), l = AGES.filter(([k]) => f[k] && (!pres.length || pres.includes(k))); const pa = f.pa ? `<li><b>Parents</b> : ${esc(f.pa)}</li>` : ''; return `<details class="pc-facons"><summary>À chacun sa façon</summary><ul>${pa}${l.map(([k, t]) => { const n = prenomsParAge(k); return `<li><b>${esc(t)}</b>${n.length ? ' (' + esc(jointNoms(n)) + ')' : ''} : ${esc(f[k])}</li>`; }).join('')}</ul></details>`; };
+  const faconsHtml = f => { if (!f) return ''; const pres = agesDistincts(), l = AGES.filter(([k]) => f[k] && (!pres.length || pres.includes(k))); const pa = f.pa ? `<li><b>Parents</b> : ${esc(f.pa)}</li>` : ''; return `<details class="pc-facons"><summary>À chacun sa façon</summary><ul>${pa}${l.map(([k, t]) => { const n = prenomsParAge(k); return `<li>${icoAge(k, 22)}<b>${esc(t)}</b>${n.length ? ' (' + esc(jointNoms(n)) + ')' : ''} : ${esc(f[k])}</li>`; }).join('')}</ul></details>`; };
 
   /* ---------- Impression : carte souvenir et fleur à collectionner (A4) ---------- */
   const NS = 'http://www.w3.org/2000/svg';
@@ -1773,7 +1783,15 @@
 .essai-q{text-align:center;font-size:1.35rem;line-height:1.3;margin:8px 0 14px}.essai-choix{display:grid;gap:10px;margin-bottom:10px}.essai-c{text-align:center;justify-content:center;white-space:normal;height:auto;padding:12px 16px}
 .essai-p{display:grid;grid-template-columns:48px 1fr;gap:6px 12px;align-items:center;background:var(--c,#f8f4b8);border-radius:18px;padding:12px;margin:8px 0}.essai-p img{width:48px;height:48px;object-fit:contain}.essai-p .btn{grid-column:1/-1}
 .essai-autres{margin:10px 0}.reprise{background:#fdd5a5;color:#2b2b2b;border-radius:16px;padding:12px 14px;margin:10px 0}
-.transmettre-idees{margin:6px 0 12px;padding-left:20px}.transmettre-idees li{margin:4px 0}`;
+.transmettre-idees{margin:6px 0 12px;padding-left:20px}.transmettre-idees li{margin:4px 0}
+.puces-enfants li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.puces-enfants .nom-enf{flex:1 1 90px;font-weight:700;min-width:0}
+.age-pick{display:inline-flex;gap:8px}.age-pick .ap{width:46px;height:46px;padding:5px;border:0;border-radius:50%;background:color-mix(in srgb,var(--c) 40%,#fff);opacity:.6;filter:saturate(.8);transition:transform .2s,opacity .2s,box-shadow .2s;display:grid;place-items:center;cursor:pointer}
+.age-pick .ap img{width:34px;height:34px;display:block}.age-pick .ap[aria-pressed="true"]{opacity:1;filter:none;transform:scale(1.08);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c),0 0 16px 3px var(--c)}
+.ap-lib{flex:1 0 100%;font-size:.85rem;color:#5a5a5a;font-weight:600}
+.fam-ajout{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.fam-ajout #fam-enfant{flex:1 1 100%}
+.sr{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
+.vue h1,.vue h2,.hero-accueil h1{background:linear-gradient(100deg,#3c6b32 0%,#c9722a 58%,#7a6aa8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 9px rgba(244,159,76,.38))}
+.vue h1 .surligne,.vue h2 .surligne,.hero-accueil h1 .surligne{background:none!important}`;
     document.head.appendChild(st);
   })();
 
