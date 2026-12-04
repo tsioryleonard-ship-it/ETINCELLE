@@ -1,0 +1,172 @@
+{
+  "nomApp": "Étincelle",
+  "marque": "BRILLE",
+  "debutDefis": "2026-11-02",
+  "contact": {
+    "nom": "LEONARD Rindra Tsiory",
+    "email": "tsioryleonard@gmail.com",
+    "telephone": "07 45 32 30 90"
+  },
+  "messageAccueil": "Vous avez vécu l'atelier : vous êtes des pionniers BRILLE. Étincelle prolonge ce moment à la maison, quand ça vous fait plaisir, en quelques minutes. À vous de le faire vivre, puis de le transmettre autour de vous.",
+  "messageHorsAtelier": "Vous n'avez pas suivi d'atelier BRILLE ? Votre aventure commence ici.",
+  "essai": {
+    "actif": true,
+    "jours": 7,
+    "pause": 30,
+    "serveur": "https://script.google.com/macros/s/AKfycbyD3zcCHp4vypW5Ll3Tb2doVtsevlh9LoQiR5q9VXkYd2_JJJs4WhES06LDku2koPGuhw/exec",
+    "petales": [
+      "emotions",
+      "apprentissages",
+      "liens",
+      "droits",
+      "equilibre",
+      "briller",
+      "organisation"
+    ],
+    "codes": {},
+    "questions": [
+      {
+        "q": "Ces temps-ci, qu'est-ce qui pèse le plus dans le quotidien de votre famille ?",
+        "poids": 2,
+        "choix": [
+          {
+            "t": "Le temps qui file : les matins, les routines, l'organisation",
+            "petale": "organisation"
+          },
+          {
+            "t": "Les émotions fortes : colères, larmes, portes qui claquent",
+            "petale": "emotions"
+          },
+          {
+            "t": "Les apprentissages : l'école, les devoirs, la motivation, le stress",
+            "petale": "apprentissages"
+          },
+          {
+            "t": "On ne se parle pas assez, ou pas comme on voudrait",
+            "petale": "liens"
+          },
+          {
+            "t": "Les règles, les limites, les négociations (écrans, sorties…)",
+            "petale": "droits"
+          },
+          {
+            "t": "La fatigue : j'ai besoin de souffler",
+            "petale": "equilibre"
+          },
+          {
+            "t": "Rien de grave : j'aimerais surtout qu'on se sente fiers de nous",
+            "petale": "briller"
+          }
+        ]
+      },
+      {
+        "q": "Quel moment de la journée aimeriez-vous rendre plus doux, en famille ?",
+        "choix": [
+          {
+            "t": "Le matin, avant de partir",
+            "petale": "organisation"
+          },
+          {
+            "t": "Les temps d'apprentissage (jeux, école, devoirs, révisions)",
+            "petale": "apprentissages"
+          },
+          {
+            "t": "Les repas et les conversations",
+            "petale": "liens"
+          },
+          {
+            "t": "Le soir : coucher, écrans, fin de journée",
+            "petale": "equilibre"
+          }
+        ]
+      },
+      {
+        "q": "Pour vos enfants, quel que soit leur âge, vous aimeriez surtout…",
+        "choix": [
+          {
+            "t": "Qu'ils disent ce qu'ils ressentent, sans tout garder pour eux",
+            "petale": "emotions"
+          },
+          {
+            "t": "Qu'ils se sentent écoutés et respectés",
+            "petale": "droits"
+          },
+          {
+            "t": "Qu'ils prennent confiance en eux",
+            "petale": "briller"
+          },
+          {
+            "t": "Qu'ils se sentent bien dans leur quotidien",
+            "petale": "equilibre"
+          }
+        ]
+      }
+    ]
+  },
+  "achat": {
+    "actif": true,
+    "ouverture": "2026-11-18",
+    "finLancement": "2026-12-25",
+    "offres": [
+      {
+        "id": "petale",
+        "nom": "Un pétale",
+        "detail": "Un pétale au choix, pendant 12 mois.",
+        "prix": "12 €",
+        "prixNormal": "18 €",
+        "lien": "https://buy.stripe.com/cNifZj3ITe8k5FdeNyaZi03",
+        "lienNormal": "https://buy.stripe.com/4gM9AV5R11ly7Nl34QaZi0c"
+      },
+      {
+        "id": "fleur",
+        "nom": "La fleur complète",
+        "detail": "Les 7 pétales, pendant 12 mois.",
+        "prix": "50 €",
+        "prixNormal": "70 €",
+        "lien": "https://buy.stripe.com/8x2cN7enx7JWebJdJuaZi04",
+        "lienNormal": "https://buy.stripe.com/8x26oJ3ITggs2t1fRCaZi0b"
+      },
+      {
+        "id": "vie",
+        "nom": "Accès longue durée",
+        "detail": "La fleur complète, pendant 5 ans.",
+        "prix": "100 €",
+        "prixNormal": "140 €",
+        "lien": "https://buy.stripe.com/eVqdRb3IT8O06Jh5cYaZi02",
+        "lienNormal": "https://buy.stripe.com/7sY14pgvF4xK9Vt8paaZi0d"
+      },
+      {
+        "id": "petale-sol",
+        "nom": "Un pétale · tarif solidaire",
+        "detail": "Un pétale au choix, pendant 12 mois.",
+        "prix": "6 €",
+        "prixNormal": "9 €",
+        "lien": "https://buy.stripe.com/5kQaEZ4MXd4g5Fd34QaZi05",
+        "lienNormal": "https://buy.stripe.com/9B64gBbbl7JW2t15cYaZi0a",
+        "solidaire": true
+      },
+      {
+        "id": "fleur-sol",
+        "nom": "La fleur complète · tarif solidaire",
+        "detail": "Les 7 pétales, pendant 12 mois.",
+        "prix": "25 €",
+        "prixNormal": "35 €",
+        "lien": "https://buy.stripe.com/00wbJ3cfp6FS3x59teaZi06",
+        "lienNormal": "https://buy.stripe.com/cNi6oJ2EPe8k8Rp5cYaZi09",
+        "solidaire": true
+      },
+      {
+        "id": "vie-sol",
+        "nom": "Accès longue durée · tarif solidaire",
+        "detail": "La fleur complète, pendant 5 ans.",
+        "prix": "50 €",
+        "prixNormal": "70 €",
+        "lien": "https://buy.stripe.com/fZuaEZbblggsd7FdJuaZi07",
+        "lienNormal": "https://buy.stripe.com/aFa5kF5R1c0cc3B5cYaZi08",
+        "solidaire": true
+      }
+    ],
+    "delai": "48 heures ouvrées"
+  },
+  "codeDecouverte": ""
+}
