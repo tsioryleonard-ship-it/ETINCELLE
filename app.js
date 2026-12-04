@@ -1196,6 +1196,7 @@
       <h1><span class="surligne" style="--hl:var(--vert)">Plus</span></h1>
       <div class="grille-cartes">
       ${D.admin ? vueIngenieure() : ''}
+      ${!D.admin && D.details && D.details.constellation ? '<div class="carte" style="background:#1f2a4d;color:#fff"><span class="etiquette">✨ Test en avant-première</span><h2 style="color:#fff">Constellation Étincelle</h2><p>Une aventure à vivre avec des foyers amis, saison après saison.</p><a class="btn plein" href="#/constellation">Ouvrir la Constellation</a></div>' : ''}
       ${D.essai && D.fin ? `<div class="carte"><span class="etiquette">Mon essai gratuit</span><p style="margin:0">Votre essai dure jusqu'au <b>${dateLongue(D.fin)}</b> (${joursRestants(D.fin) <= 1 ? 'dernier jour' : joursRestants(D.fin) + ' jours restants'}). Ce que vous notez reste sur votre appareil. Il vous a plu ? ${achatActif() ? 'Retrouvez les accès ci-dessous.' : `Écrivez à <a href="mailto:${esc((D.config.contact || {}).email || '')}">${esc((D.config.contact || {}).email || 'BRILLE')}</a> pour continuer.`}</p></div>` : ''}
       ${!D.admin && !D.essai && D.petales.some(x => x.ouvert) ? `<div class="carte transmettre"><span class="etiquette">🔥 Brilleurs·euses pionnier·ères</span><h2>À vous de transmettre</h2><p style="margin:0 0 10px">Vous avez vécu l'atelier : à votre tour, partagez ce que vous avez appris et reçu avec votre famille et vos proches. Votre accès reste personnel et limité aux pétales que vous avez vécus. Ceux que vous inspirez pourront, eux, ${essaiDispo() ? 'tester gratuitement une semaine' : 'découvrir BRILLE'}.</p><button type="button" class="btn plein" data-partager="">💌 Partager ce que j'ai vécu</button></div>` : ''}
       ${!D.admin && !D.essai && D.fin ? `<div class="carte"><span class="etiquette">Mon accès</span><p style="margin:0">Votre accès est valable jusqu'au <b>${dateLongue(D.fin)}</b>. Pour le renouveler, écrivez à <a href="mailto:${esc((D.config.contact || {}).email || '')}">${esc((D.config.contact || {}).email || 'BRILLE')}</a>.</p></div>` : ''}
@@ -1262,11 +1263,26 @@
     return `<div class="carte teinte" style="background:var(--vert)" id="carte-ing">
       <span class="etiquette">Espace conceptrice</span>
       <a class="btn plein" href="#/gestion" style="margin-top:12px">Gérer les familles et les codes</a>
+      ${D.details && D.details.constellation ? '<a class="btn plein" href="#/constellation" style="margin-top:10px;background:#1f2a4d;color:#fff">✨ Constellation Étincelle (version cachée)</a>' : ''}
       <details class="carte" data-b="apercu" ${dossiersOuverts.has('apercu') ? 'open' : ''} style="background:transparent;box-shadow:none;padding:0;margin:14px 0 0"><summary>Aperçu « comme une famille »</summary>
         <p>Vous voyez tous les pétales. Cochez ceux qu'une famille a vécus en atelier pour voir exactement son application :</p>
         <div class="apercu">${D.vitrine.map(v => `<label class="coche"><input type="checkbox" data-id="${v.id}" ${sel.includes(v.id) ? 'checked' : ''}> ${esc(v.titre)}</label>`).join('')}</div>
       </details>
     </div>`;
+  }
+  function vueConstellation() {
+    if (!(D.details && D.details.constellation && D.details.constellation.html)) return vueIntrouvable();
+    return `<section class="vue" style="max-width:none"><a class="retour" href="#/plus">← Plus</a><iframe id="cadre-const" title="Constellation Étincelle" style="width:100%;border:0;display:block;min-height:700px;background:#fff"></iframe></section>`;
+  }
+  function lierConstellation() {
+    const fr = $app.querySelector('#cadre-const'); if (!fr || !D.details.constellation) return;
+    const base = new URL('./', location.href).href;
+    const ctx = JSON.stringify({ admin: !!D.admin, persist: true }).replace(/</g, '\\u003c');
+    fr.srcdoc = D.details.constellation.html.replace('/*BASE*/', base).replace('/*CTX*/', ctx);
+    fr.addEventListener('load', () => {
+      const ajuster = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 'px'; } catch { } };
+      ajuster(); const iv = setInterval(() => { if (!document.body.contains(fr)) { clearInterval(iv); return; } ajuster(); }, 700);
+    });
   }
   function lierPlus() {
     const ci = $app.querySelector('#carte-ing');
@@ -1332,7 +1348,7 @@
   function vueGestion() {
     if (!D.admin) return vueIntrouvable();
     const carnet = lireCarnet();
-    const cases = (cls, sel, extra = '') => D.vitrine.map(v => `<label class="chip"><input type="checkbox" class="${cls}" ${extra} data-id="${v.id}" ${sel && sel.includes(v.id) ? 'checked' : ''}> ${esc(v.titre)}</label>`).join('');
+    const cases = (cls, sel, extra = '') => D.vitrine.map(v => `<label class="chip"><input type="checkbox" class="${cls}" ${extra} data-id="${v.id}" ${sel && sel.includes(v.id) ? 'checked' : ''}> ${esc(v.titre)}</label>`).join('') + (D.details && D.details.constellation ? `<label class="chip" style="background:#1f2a4d;color:#fff"><input type="checkbox" class="${cls}" ${extra} data-id="constellation" ${sel && sel.includes('constellation') ? 'checked' : ''}> ✨ Constellation (test)</label>` : '');
     if (!carnet) return `<section class="vue"><a class="retour" href="#/plus">← Plus</a>
       <h1><span class="surligne" style="--hl:var(--vert)">Gérer les familles</span></h1>
       <div class="carte"><h2>Importer mon carnet</h2>
@@ -1416,6 +1432,9 @@
         <button type="button" class="btn plein" id="creer">Créer le code</button></details>
         <p class="erreur" id="st" role="status" style="margin:6px 0 0;min-height:0"></p></div>
       </div><div style="display:flex;flex-direction:column;gap:14px">
+      ${plie('constellation', 'Ajouter la Constellation (version cachée)')}
+        <p class="petit">Choisissez le fichier <b>constellation-PRIVE.json</b> (sur votre ordinateur, jamais sur GitHub). La Constellation est chiffrée avec les autres contenus : seuls votre code et les codes de test où vous cochez « ✨ Constellation » la voient. Vos codes ne changent pas.</p>
+        <input type="file" id="f-constellation" accept=".json"><p class="erreur" id="st-constellation" role="status"></p></details>
       ${plie('parcours', 'Ajouter les parcours d\'un mois')}
         <p class="petit">Choisissez le fichier <b>parcours-mensuels-PRIVE.json</b> (sur votre ordinateur, jamais sur GitHub). Les parcours sont ajoutés aux pétales, puis chiffrés avec les autres contenus. Vos codes ne changent pas.</p>
         <input type="file" id="f-parcours" accept=".json"><p class="erreur" id="st-parcours" role="status"></p></details>
@@ -1539,6 +1558,20 @@
       telecharger('acces.json', r.acces); setTimeout(() => telecharger('contenu.enc.json', r.contenuEnc), 500);
       carnet.familles.forEach(f => { if (f.actif && f.petales && f.petales.length) f.publie = true; }); ecrireCarnet(carnet);
       st('Deux fichiers téléchargés : déposez acces.json et contenu.enc.json sur GitHub (Add file, Upload files, Commit changes).');
+    });
+    const fc = $app.querySelector('#f-constellation');
+    if (fc) fc.addEventListener('change', async e => {
+      const f = e.target.files[0], m = $app.querySelector('#st-constellation'); if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (!d.constellation || typeof d.constellation.html !== 'string' || d.constellation.html.length < 1000) throw new Error('vide');
+        D.details.constellation = d.constellation;
+        if (!carnet.cles.constellation) Acces.renouvelerCles(carnet, ['constellation']);
+        carnet.familles.forEach(x => { if (x.admin && x.actif && !x.petales.includes('constellation')) x.petales.push('constellation'); });
+        ecrireCarnet(carnet);
+        m.style.color = ''; m.textContent = 'Constellation ajoutée. Cliquez maintenant sur « Préparer les fichiers à publier ».';
+        const lien = $app.querySelector('#lien-constellation'); if (lien) lien.hidden = false;
+      } catch { m.style.color = '#a33'; m.textContent = 'Ce fichier n\'est pas valide.'; }
     });
     const fp = $app.querySelector('#f-parcours');
     if (fp) fp.addEventListener('change', async e => {
@@ -1757,6 +1790,7 @@
     else if (r === 'cartes') { html = vueCartes(); tab = 'semaine'; apres = lierCartes; titre = 'Ma collection · Étincelle'; }
     else if (r === 'gestion') { html = vueGestion(); tab = 'plus'; apres = lierGestion; titre = 'Gérer les familles · Étincelle'; }
     else if (r === 'acces') { html = achatActif() ? htmlAchat('fleur') : vueIntrouvable(); tab = 'plus'; apres = () => { if (achatActif()) lierAchat('fleur'); }; titre = 'Obtenir un accès · Étincelle'; }
+    else if (r === 'constellation') { html = vueConstellation(); tab = 'plus'; apres = lierConstellation; titre = 'Constellation · Étincelle'; }
     else if (r === 'plus') { html = vuePlus(); tab = 'plus'; apres = lierPlus; titre = 'Plus · Étincelle'; }
     else { html = vueIntrouvable(); tab = ''; }
     $app.innerHTML = bandeauEssai() + html;
