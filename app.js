@@ -1282,7 +1282,7 @@
   }
   function vueConstellation() {
     if (!(D.details && D.details.constellation && D.details.constellation.html)) return vueIntrouvable();
-    return `<section class="vue" style="max-width:none"><a class="retour" href="#/plus">← Plus</a><iframe id="cadre-const" title="Constellation Étincelle" style="width:100%;border:0;display:block;min-height:700px;background:#fff"></iframe></section>`;
+    return `<section class="vue" style="max-width:none"><a class="retour" href="#/plus">← Plus</a><iframe id="cadre-const" title="Constellation Étincelle" allow="web-share" style="width:100%;border:0;display:block;min-height:700px;background:#fff"></iframe></section>`;
   }
   function lierConstellation() {
     const fr = $app.querySelector('#cadre-const'); if (!fr || !D.details.constellation) return;
